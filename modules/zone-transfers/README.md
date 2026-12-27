@@ -134,24 +134,6 @@ shared remote resource while handing off ownership, coordinate a state move or
 removal before removing its configuration. Confirm dependent zones and external
 DNS providers are ready before deleting keys, peers, or transfer configuration.
 
-## Verification
-
-The [schema report](docs/SCHEMA.md) covers every configurable field. Generate and
-check it from the repository root with:
-
-```sh
-formr schema modules/zone-transfers --schema-file secrets/schema.json \
-  -o modules/zone-transfers/docs/SCHEMA.md
-formr check modules/zone-transfers --schema-file secrets/schema.json \
-  --report modules/zone-transfers/docs/SCHEMA.md
-```
-
-Regenerate the report with engine and provider versions before the next release.
-Mock tests exercise
-references, account overrides, complete outputs, disabling, and unknown values.
-They do not verify actual transfers or API restrictions; verify AXFR/IXFR, NOTIFY,
-TSIG authentication, SOA progression, and a second no-change plan with test zones.
-
 [transfers]: https://developers.cloudflare.com/dns/zone-setups/zone-transfers/
 [acls]: https://developers.cloudflare.com/dns/zone-setups/zone-transfers/access-control-lists/
 
@@ -205,8 +187,8 @@ TSIG authentication, SOA progression, and a second no-change plan with test zone
 
 ## Contributing
 
-See [CONTRIBUTING.md](../../docs/CONTRIBUTING.md) for contribution guidelines and
-[UPGRADING.md](../../docs/UPGRADING.md) for adoption and migration guidance.
+Read the [upgrade guide](../../docs/UPGRADING.md) before changing versions.
+See the [contribution guide](../../docs/CONTRIBUTING.md#development-checks) for development checks and live acceptance.
 See [resource ownership and omissions](../../docs/ARCHITECTURE.md#coverage) and the [generated schema report](docs/SCHEMA.md).
 
 ## Authors

@@ -11,8 +11,11 @@ Keep record map keys and resource addresses stable as capabilities are added.
 
 ## ✏️ Planned Changes
 
-Before publishing the next feature release, regenerate the reviewed Formr schema reports with engine and provider version provenance, run the
-provider-backed native tests, and verify the live migration described in [UPGRADING.md](UPGRADING.md).
+Complete these checks before publishing the next feature release.
+
+- [ ] Regenerate the reviewed Formr reports with engine and provider versions.
+- [ ] Run the [provider-backed native tests](CONTRIBUTING.md#development-checks).
+- [ ] Verify the [v1 migration](UPGRADING.md#from-v1-to-v2) in a [dedicated test zone](CONTRIBUTING.md#live-acceptance).
 
 ## 💡 Ideas
 

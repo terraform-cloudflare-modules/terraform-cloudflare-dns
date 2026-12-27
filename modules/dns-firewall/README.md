@@ -71,7 +71,7 @@ infrastructure before removing an in-use cluster or handing off its ownership.
 
 [firewall]: https://developers.cloudflare.com/dns/dns-firewall/
 
-## Adoption and verification
+## Adoption and removal
 
 When an existing resource is already managed in the same state, retain its ID with
 a caller-root move and remove the old declaration:
@@ -87,22 +87,6 @@ Match existing settings and inspect the plan before applying. For resources not
 already in state, follow the import procedure for the installed provider version.
 For a handoff between states, coordinate ownership before applying either state.
 Setting `create = false` plans resource removal; it is not a state-only handoff.
-
-The [schema report](docs/SCHEMA.md) includes every configurable resource field.
-From the repository root, regenerate and check it with:
-
-```sh
-formr schema modules/dns-firewall --schema-file secrets/schema.json \
-  -o modules/dns-firewall/docs/SCHEMA.md
-formr check modules/dns-firewall --schema-file secrets/schema.json \
-  --report modules/dns-firewall/docs/SCHEMA.md
-```
-
-Regenerate the report with engine and provider versions before the next release.
-Native mock tests cover configuration,
-outputs, disabling, account checks, and unknown inputs. They do not verify live
-API behavior or account entitlements. Exercise creation, updates, a second
-no-change plan, and removal in a dedicated test account before production use.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -141,8 +125,8 @@ no-change plan, and removal in a dedicated test account before production use.
 
 ## Contributing
 
-See [CONTRIBUTING.md](../../docs/CONTRIBUTING.md) for contribution guidelines and
-[UPGRADING.md](../../docs/UPGRADING.md) for adoption and migration guidance.
+Read the [upgrade guide](../../docs/UPGRADING.md) before changing versions.
+See the [contribution guide](../../docs/CONTRIBUTING.md#development-checks) for development checks and live acceptance.
 See [resource ownership and omissions](../../docs/ARCHITECTURE.md#coverage) and the [generated schema report](docs/SCHEMA.md).
 
 ## Authors

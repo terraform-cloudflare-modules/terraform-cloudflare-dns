@@ -15,21 +15,80 @@ Install Terraform, OpenTofu, Bun, pre-commit, terraform-docs, and TFLint, then r
 The hooks format Terraform, regenerate root and submodule documentation, validate configurations,
 and check workflows, spelling, Markdown, and secrets. Shared configuration lives in `.github/linters/`.
 
-Run `terraform init -backend=false`, `terraform validate`, and `terraform test`
-(or the equivalent `tofu` commands) in the root and each public submodule, for example
-`terraform -chdir=modules/zone-transfers test`. Initialize and validate all examples, child modules and test helpers too.
-Include each `tests/fixtures/unknown/` configuration and the root's `tests/fixtures/content/`.
-CI discovers suites from tracked `tests/*.tftest.hcl` files in the root and submodules. Commit new tests so CI runs them.
-Use `tests/setup/main.tf` for shared setup.
+CI covers Terraform 1.8.5/1.16.6 and OpenTofu 1.11.14/1.13.1.
+These versions test module compatibility. Providers may use a different test matrix.
+OpenTofu 1.8.8 can crash when mocking null nested attributes. CI verifies the installed engine version.
+CI discovers directories from tracked files. Stage new files before checking discovery.
+
+Run `terraform init -backend=false`, `terraform validate` and `terraform test` from the root and each public submodule.
+Repeat with `tofu` in place of `terraform`. For example, run `terraform -chdir=modules/zone-transfers test`.
+Initialize and validate all seven examples, `modules/record-inputs/`, every `tests/fixtures/unknown/` configuration
+and the root's `tests/fixtures/content/` separately. Commit new tests so CI discovers their suites.
+Use `tests/*.tftest.hcl` for native test cases and `tests/setup/main.tf` for shared setup.
 Follow the [Terraform testing tutorial][testing_tutorial].
 Mock the `cloudflare` provider so tests run without cloud credentials or live infrastructure.
+The provider executable needs a working local plugin socket.
+Check load balancer references, ordered steering rules, explicit empty values and unknown IDs.
+For public submodules, cover configuration, outputs, disabling, account checks and computed inputs.
+Include transfer references and account overrides.
 Assert observable behavior and compatibility guarantees instead of repeating implementation details.
 
-Keep generated provider coverage in the [root report](SCHEMA.md) and each public submodule's `docs/SCHEMA.md`.
-Use the Formr commands in the [upgrade guide][upgrading] to regenerate and check the reports.
-Formr controls their layout, so CI and pre-commit exclude these reports from Markdown lint.
-Handwritten documentation retains the line-length limit.
-Document resource ownership and reasons for omissions in [ARCHITECTURE.md](ARCHITECTURE.md).
+### Generated documentation
+
+Regenerate the [root report](SCHEMA.md) and each public submodule's `docs/SCHEMA.md` when providers or module interfaces change.
+Use the engine and provider versions recorded in each report's provenance.
+Run these commands from the repository root after initialization.
+
+```sh
+terraform-docs -c .github/linters/.terraform-docs.yml .
+formr schema . -o docs/SCHEMA.md
+formr check . --report docs/SCHEMA.md
+for name in account-settings dns-firewall internal-views monitor-groups zone-transfers; do
+  terraform-docs -c .github/linters/.terraform-docs.yml "modules/$name"
+  formr schema "modules/$name" -o "modules/$name/docs/SCHEMA.md"
+  formr check "modules/$name" --report "modules/$name/docs/SCHEMA.md"
+done
+terraform-docs -c .github/linters/.terraform-docs.yml modules/record-inputs
+```
+
+Formr's default policy checks for a complete inventory and unresolved analysis. Strict interface checks and
+exception annotations are still unavailable. Review mappings and defaults yourself. A passing check cannot
+tell you whether an omission is intentional. Document ownership and omissions in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Keep provider configuration in the calling root. Let the provider assign resource IDs and other computed attributes.
+
+Formr controls report layout. CI and pre-commit exclude the reports from Markdown lint.
+To reuse a `terraform providers schema -json` snapshot without starting the provider, append
+`--schema-file secrets/schema.json` to the Formr commands. Keep snapshots and credentials in the
+ignored `secrets/` directory. Formr warns when engine or provider versions are missing.
+
+Keep handwritten Markdown within the line-length limit. Review added, removed and changed provider fields.
+Compare typed inputs and whole-object outputs with the [documented omissions](ARCHITECTURE.md#left-out).
+Keep removed fields out of the interface. Identify preferred replacements for deprecated settings that remain configurable.
+
+The root and account settings reports record Terraform 1.17.3 and Cloudflare 5.30.0.
+Regenerate the other four submodule reports with engine and provider versions before publication.
+The reports include all configurable zone, DNSSEC and zone settings fields and all configurable fields of
+the five public submodules. Check the resource mappings independently of the generated inventory.
+
+Formr marks DNSSEC, zone DNS settings and the account settings result as unused because it cannot trace
+`one(...)`. The outputs return complete objects. Test their values and null behavior when unmanaged.
+Review record names and defaults through `modules/record-inputs/variables.tf` and the public validation
+before normalization. The `data.flags` input is a string. Check conversion to numbers for CAA and DNSKEY
+and preservation of strings for NAPTR.
+
+## Live acceptance
+
+In a dedicated test zone, create DNS records, check a second no-change plan, update content,
+clear comments and tags, and test removal. Cover A, AAAA, TXT, CAA, SRV and NAPTR records with
+both numeric and textual flags. Verify that the [v1 migration](UPGRADING.md#from-v1-to-v2) preserves
+record IDs without replacement. Mocks cannot verify live API behavior or account entitlements.
+
+Create a load balancer, pools and monitors for a test hostname. Verify health checks, regional DNS answers,
+failover, a second no-change plan and deletion behavior. In a dedicated account, exercise creation,
+updates, a second no-change plan and removal for account settings, DNS Firewall, internal views and monitor groups.
+Use test zones to check transfers, including AXFR/IXFR, NOTIFY, TSIG authentication, SOA progression
+and a second no-change plan.
 
 ## Documentation style
 
@@ -54,10 +113,6 @@ Both also support manual dispatch. Testing runs the full pre-commit gate and TFL
 After its own checks pass on a push, it dispatches the standalone Release workflow with the tested SHA.
 Super-Linter does not gate that dispatch. Release rejects a tested SHA if the branch has advanced.
 
-CI checks the installed engine version against the matrix before validation and testing.
-OpenTofu mock tests use 1.11.14 and 1.13.1, matching the Hetzner storage-box module's baseline for nested attributes.
-OpenTofu 1.8.8 can crash when optional nested attributes are null. The module still requires Terraform >= 1.8.
-
 All workflows default to zero token permissions; jobs receive only the permissions they need.
 Actions are pinned to commit SHAs. Renovate configuration is in `.github/renovate.json`.
 Releases use the repository's `GITHUB_TOKEN`; no personal access token is required.
@@ -66,6 +121,16 @@ Manual Release runs may omit the SHA to release the selected branch head; use a 
 semantic-release uses `.releaserc` and conventional commits to publish release notes, tags,
 and the changelog. Configure repository rules to allow its authorized release writes.
 The selected branch must contain a version tag. Include tests for changes to module behavior.
+
+Document changes to engine and provider requirements, inputs, defaults, outputs, map keys and resource
+addresses in the [upgrade guide][upgrading]. Explain replacements and provide `moved` blocks or explicit
+migration steps when addresses change. Keep resource names and keys stable where possible.
+
+Keep the original `v1.0.0` and `v2.0.0` tags. Features on `main` can postdate the latest release.
+Document the release or explicit revision that contains each feature. Check the README version and complete
+provider checks and the disposable-zone migration before publishing. Verify that the target version of
+`terraform-cloudflare-modules/dns/cloudflare` installs in a fresh root configuration. Registry publication is
+separate from a GitHub release. The Registry can also index historical semantic version tags.
 
 ## ℹ️ Commit Message Format
 

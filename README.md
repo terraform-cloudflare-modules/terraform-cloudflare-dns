@@ -427,10 +427,7 @@ objects to an internal [typed input module](modules/record-inputs/README.md). Th
 `proxied` means enabled; `proxiable` means capable. Metadata remains the upstream JSON string `meta`. List entries are available as `module.dns.records["mail[0]"]`, `module.dns.records["mail[1]"]`, and so on.
 
 The implementation requires Terraform >= 1.8 and Cloudflare >= 5.29.0, < 6.0.0.
-The test matrix covers Terraform 1.8.5/1.16.6 and OpenTofu 1.13.1.
-Tests mock Cloudflare; live API behavior and the v1 state migration need separate verification before release.
-See [UPGRADING.md](docs/UPGRADING.md) for migration and Formr coverage checks,
-[SCHEMA.md](docs/SCHEMA.md) for report status, and [TODO.md](docs/TODO.md) for future DNS capabilities.
+See [planned work](docs/TODO.md) for future DNS capabilities.
 
 ## Optional name shorthand
 
@@ -513,8 +510,8 @@ records = {
 
 ## Contributing
 
-See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for contribution guidelines and
-[UPGRADING.md](docs/UPGRADING.md) for adoption and migration guidance.
+Read the [upgrade guide](docs/UPGRADING.md) before changing versions.
+See the [contribution guide](docs/CONTRIBUTING.md#development-checks) for development checks and live acceptance.
 The [architecture guide](docs/ARCHITECTURE.md) explains resource ownership and omissions.
 The [generated schema report](docs/SCHEMA.md) lists the provider fields.
 

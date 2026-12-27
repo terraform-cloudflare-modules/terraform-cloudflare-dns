@@ -28,7 +28,7 @@ they own no records. Normally choose one selector per module call. `name` and
 `full_name`, and record `content` and `data`, are mutually exclusive alternatives.
 Set `create = false` only when intentionally planning removal of managed resources.
 
-Review [ownership and adoption](../../docs/UPGRADING.md) before applying. This is
+Review [ownership and adoption](../../docs/UPGRADING.md#taking-over-existing-resources) before applying. This is
 an interface reference requiring account-specific choices, not a minimal setup.
 
 See [main.tf](main.tf) for the configuration and [variables.tf](variables.tf) for required inputs.

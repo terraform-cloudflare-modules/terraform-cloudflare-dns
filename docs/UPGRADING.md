@@ -1,6 +1,23 @@
-# Upgrade guide
+# Upgrading `terraform-cloudflare-dns`
 
-## Upgrade from v2 to v3
+This module requires Terraform or OpenTofu `>= 1.8` and `cloudflare/cloudflare >= 5.29.0, < 6.0.0`.
+
+## Before you upgrade
+
+1. Back up the state of the root configuration that calls the module.
+2. Commit its `.terraform.lock.hcl`. A child module's lock file does not constrain the root.
+3. Change the module version in the root configuration.
+4. Run `terraform init -upgrade` or `tofu init -upgrade`.
+5. Run `terraform plan` or `tofu plan`. Review the plan and the lock file changes before applying anything.
+
+Check property names against the [documented inputs](../README.md#inputs). Terraform can silently discard
+unknown properties when converting a value to an object.
+
+If you use `dns-record` v1, follow [the v1 migration](#from-v1-to-v2) before changing the module source
+or installing Cloudflare v5. Complete that migration on v2 before moving to v3.
+These upgrades and adoption procedures have not been tested against live Cloudflare state.
+
+## From v2 to v3
 
 v3 removes `foundation_dns` from `dns_settings` and from `settings.zone_defaults` of the account settings
 submodule. It requires `cloudflare/cloudflare` 5.29.0 or later, the first release without this attribute.
@@ -17,21 +34,22 @@ has no effect, so search your configuration for it before upgrading:
 If `nameservers.type` is already set, keep it and only remove `foundation_dns`.
 Resource addresses and state do not change. Run `terraform init -upgrade` and review the plan.
 
-## Upgrade from dns-record v1 to dns v2
+Stop if the plan would replace a resource or change the nameserver type you intend to keep.
 
-The repository is now `terraform-cloudflare-dns`; the Registry address is `terraform-cloudflare-modules/dns/cloudflare`.
+## From v1 to v2
+
+The v1 `dns-record` module became `terraform-cloudflare-dns` in v2. Its Registry address is `terraform-cloudflare-modules/dns/cloudflare`.
 v2 changes both the public API and the Cloudflare provider major version. The old `v1.0.0` tag remains unchanged.
 
 The source-address rename itself does not change resource addresses.
 The change from `cloudflare_record.current` to `cloudflare_dns_record.this["key"]` does require state migration.
 
-The migration below still needs verification against live Cloudflare state. Native mocked tests do not exercise provider state conversion.
+Native mocked tests do not exercise provider state conversion.
 
-## 1. Prepare the existing configuration
+### 1. Prepare the existing configuration
 
 Use Terraform >= 1.8 for provider-supported moves between resource types.
-The test matrix covers Terraform 1.8.5/1.16.6 and OpenTofu 1.11.14/1.13.1. Verify migration with the engine you use;
-do not infer OpenTofu migration support from Terraform's version numbers.
+Verify migration with the engine you use. Terraform's version numbers do not establish OpenTofu migration support.
 
 Back up the consumer's state and retain the current configuration and dependency lockfile.
 Serialize migration with other state operations. Run the upgrade in the consuming root module, not this reusable module repository.
@@ -52,7 +70,7 @@ module "dns" {
 
 Keep the existing module label and any module `for_each` keys.
 
-## 2. Apply the transitional v4 provider upgrades
+### 2. Apply the transitional v4 provider upgrades
 
 Keep the v1 module configuration and explicitly select Cloudflare 4.52.5 in the root module:
 
@@ -76,7 +94,7 @@ and the latest-v4 recommendation in its
 [upgrade guide](https://raw.githubusercontent.com/cloudflare/terraform-provider-cloudflare/v5.27.0/docs/guides/version-5-upgrade.md).
 Do not downgrade a workspace already beyond a particular step.
 
-## 3. Change the module API and provider together
+### 3. Change the module API and provider together
 
 Use the v2 release for this migration step.
 
@@ -115,7 +133,7 @@ There is no universal move inside this module because record keys are caller-sel
 A root can select only one version of a given provider. Other Cloudflare modules/resources in that root must also be compatible with v5.
 Provider aliases do not allow retaining a separate v4 version.
 
-## 4. Review and apply
+### 4. Review and apply
 
 The plan must not destroy or recreate existing DNS records.
 Cloudflare's DNS resource supports provider-assisted state conversion during the cross-type move; the move preserves association with the existing remote record ID.
@@ -124,7 +142,7 @@ Confirm names, content, proxy status and TTL, then apply the reviewed plan.
 Run a second plan to check for drift. Retain migration blocks so older workspaces can still follow the upgrade path.
 If migration fails, keep the state backup and lockfile; do not apply a replacement plan or blindly downgrade a state already converted to v5.
 
-## Input and output mapping
+### Input and output mapping
 
 | v1                      | v2                                                             |
 | ----------------------- | -------------------------------------------------------------- |
@@ -138,9 +156,9 @@ If migration fails, keep the state backup and lockfile; do not apply a replaceme
 | `proxiable` output      | `records[key].proxied` to preserve its old behavior            |
 | Actual proxy capability | `records[key].proxiable`                                       |
 
-The old `proxiable` output was misnamed: it returned whether proxying was enabled.
+The old `proxiable` output returned whether proxying was enabled. Set `type = "A"` explicitly if you used the v1 default.
 
-## Provider properties outside the old wrapper
+### Provider properties outside the old wrapper
 
 Callers migrating direct resources should also review these changes:
 
@@ -150,6 +168,15 @@ Callers migrating direct resources should also review these changes:
 - `SPF` is not a supported v5 record type. Review any legacy SPF-type record explicitly; its type change can require replacement.
 - `metadata` becomes the JSON-string `meta`; `hostname` is no longer a resource attribute.
 
+## Taking over existing resources
+
+v2.0 introduced optional zone management and list content. v2.1 added DNSSEC, zone settings, load
+balancing and the [five public submodules](../README.md#standalone-submodules). The submodules share
+the repository's release tags. Adding a call preserves existing root resource addresses. Check each
+submodule's README for its state moves and give each shared resource one owner.
+
+### Adopt existing records
+
 For adoption of records not already in this Terraform state, import their actual IDs:
 
 ```shell
@@ -158,76 +185,7 @@ terraform import 'module.dns.cloudflare_dns_record.this["www"]' '<zone_id>/<reco
 
 Do not create a second managed resource for a record already tracked in state.
 
-## Checks
-
-Run `pre-commit run --all-files`. Run `terraform init -backend=false`, `terraform validate`, and `terraform test`
-in the root and each public submodule. Repeat with OpenTofu. Initialize and validate all seven examples,
-`modules/record-inputs/`, each unknown-value fixture and the root content fixture separately.
-Tests mock Cloudflare resources. They need no credentials and create no real DNS records.
-
-Before a production release, use a dedicated test zone to exercise creation,
-a second no-change plan, content updates, comment/tag clearing, and teardown.
-Cover A, AAAA, TXT, CAA, SRV and NAPTR records, including mixed numeric/textual flags.
-Verify the v1 migration above preserves existing record IDs without replacement.
-Mocks do not verify live API behavior or account-specific feature availability.
-
-## Provider coverage maintenance
-
-Use Formr for the [schema report](SCHEMA.md). With the module initialized,
-run `formr schema . -o docs/SCHEMA.md` to generate it and
-`formr check . --report docs/SCHEMA.md` to check for drift. Use the same engine
-and provider selections recorded in the report's provenance.
-
-An existing `terraform providers schema -json` snapshot can be used without starting
-the provider: add `--schema-file secrets/schema.json` to both Formr commands.
-The root and account settings reports record Terraform 1.17.3 and Cloudflare 5.30.0.
-The other four reports lack engine and provider versions. Regenerate them with version provenance before publication.
-Run the same Formr commands from each public submodule to maintain its own `docs/SCHEMA.md`.
-
-The current default policy checks inventory completeness and unresolved
-analysis. Strict interface coverage and exception annotations are not yet
-implemented, so a passing default check does not approve omitted fields.
-Review every added, removed or changed provider property when updating versions.
-Compare the typed inputs and whole-object outputs with the [documented omissions](ARCHITECTURE.md#left-out).
-Provider authentication and other provider configuration belong to the caller.
-
-The current Formr analysis labels DNSSEC and DNS settings results as unused because
-it does not trace their `one(...)` outputs. Those outputs return complete resource
-objects; the tests check both their values and null behavior when unmanaged.
-
-The `data.flags` input deliberately accepts a string, with CAA/DNSKEY flags
-converted to numbers at the resource boundary and NAPTR flags kept as strings.
-Review this transformation and all name/default handling when assessing coverage.
-
-Regenerate README inputs/outputs with `terraform-docs -c .github/linters/.terraform-docs.yml .`.
-Repeat with each child module directory in place of the final `.`.
-Resource IDs remain provider-managed. Removed provider fields are not reintroduced as inputs;
-still-configurable deprecated settings are identified with their preferred replacement.
-
-## Release and Registry publication
-
-Keep the original `v1.0.0` and released `v2.0.0` tags. New features on `main` can
-postdate the latest release; use the corresponding release or an explicit revision
-when adopting them. Follow the shared
-[CI and release process](CONTRIBUTING.md#continuous-integration-and-releases).
-Complete the provider checks and disposable-zone migration verification before
-publishing further changes, and check the version in the README usage example.
-
-Verify that the target version of `terraform-cloudflare-modules/dns/cloudflare` installs in a fresh
-consumer root. Registry publication is separate from creating a GitHub release;
-historical semantic-version tags may also be indexed.
-
-Standalone submodules share the repository's release tags. The
-[zone-transfers](../modules/zone-transfers/README.md),
-[account-settings](../modules/account-settings/README.md),
-[monitor-groups](../modules/monitor-groups/README.md),
-[dns-firewall](../modules/dns-firewall/README.md), and
-[internal-views](../modules/internal-views/README.md) submodules were added after
-v2.0.0. Each documents its ownership, state moves, and verification requirements.
-Adding their calls does not change existing root-module resource addresses.
-Each shared resource should have one owner; pass IDs between module instances.
-
-## Adopt an existing zone
+### Adopt an existing zone
 
 Zone management is optional and defaults off. Existing record-only consumers keep
 all resource addresses and lookup behavior. For a zone already on Cloudflare,
@@ -273,12 +231,7 @@ To return to record-only management, explicitly move or remove the zone from
 Terraform ownership without destroying it, then change the module configuration.
 Registrar nameserver delegation and DNSSEC DS publication are separate operations.
 
-The managed-zone resource exposes every configurable property in the reviewed
-Cloudflare schema: `account.id`, `name`, `type`, `paused`, and `vanity_name_servers`.
-All computed properties are retained in `zone`; `name_servers` is a convenience output.
-The checked-in Formr report includes the managed-zone resource.
-
-## Convert scalar content to a list
+### Convert scalar content to a list
 
 Existing scalar and structured entries retain their resource addresses. List entries
 use `key[0]`, `key[1]`, etc. even when there is only one value. To convert an existing
@@ -298,14 +251,10 @@ requires one move for each previous address to its chosen new index. Review the
 plan to confirm existing record IDs are retained and only additional values are
 created. Moving back to scalar content needs the reverse address move.
 
-List identity is positional: append to preserve existing addresses. Reordering or
-inserting values updates the existing indexed resources. Use individually keyed
-scalar entries when each server needs an identity independent of its list position.
-The complete typed field schema is in `modules/record-inputs/variables.tf`; public
-validation still applies before normalization. The Formr report traces resource
-inputs through this normalization module.
+Append to preserve existing addresses. Use [separately keyed records](../README.md#multiple-content-values)
+if identity should be independent of position.
 
-## Adopt existing DNSSEC
+### Adopt existing DNSSEC
 
 DNSSEC defaults to unmanaged, preserving existing consumers' record and zone addresses.
 Set `create_dnssec = true` and match the intended configuration in `dnssec`.
@@ -342,9 +291,7 @@ as described in [Cloudflare's DNSSEC states documentation](https://developers.cl
 To relinquish ownership while retaining remote DNSSEC, move or remove the resource from state
 without destroying it before removing the module's DNSSEC configuration.
 
-The Formr report includes all configurable `cloudflare_zone_dnssec` fields.
-
-## Adopt zone DNS settings
+### Adopt zone DNS settings
 
 Zone DNS settings default to unmanaged. Set `create_dns_settings = true` and supply
 the desired properties in `dns_settings`; the resource targets the module's selected zone.
@@ -376,10 +323,9 @@ Do not assume that removal or null inputs restore the values that preceded Terra
 Apply any desired replacement settings explicitly before relinquishing ownership.
 The existing zone and record resources retain their own ownership controls.
 
-The Formr report includes all configurable `cloudflare_zone_dns_settings` fields.
 When supplying `dns_settings.nameservers`, its `type` is required by the provider schema.
 
-## Adopt load balancing
+### Adopt load balancing
 
 All three resource maps default to empty. Existing zone and record addresses stay
 unchanged. Adding an entry opts into ownership; deleting an entry or setting
@@ -387,7 +333,7 @@ unchanged. Adding an entry opts into ownership; deleting an entry or setting
 ownership and changes its enabled state instead. Monitors have no enabled flag.
 
 Load balancers belong to the selected zone; pools and monitors belong to an account.
-The module's `account_id` now also supplies pools and monitors, including with a
+The module's `account_id` also supplies pools and monitors, including with a
 direct zone ID or a `zone_filter`. An entry's `account_id` takes precedence over
 this default. The lookup's `zone_filter.account` remains independent.
 Use account and zone IDs from the same intended deployment; the module does not
@@ -430,7 +376,3 @@ resources, use the import procedure documented for the installed provider versio
 and the resource type; zone-scoped and account-scoped import identifiers differ.
 
 Check the [load balancer omissions](ARCHITECTURE.md#left-out) before adopting an existing configuration.
-Native mock tests cover references,
-ordered steering rules, explicit empty values, and unknown resource IDs. Before
-production adoption, verify health checks, DNS answers by region, failover, a
-second no-change plan, and deletion behavior using a dedicated test hostname.
