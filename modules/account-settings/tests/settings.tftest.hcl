@@ -11,13 +11,12 @@ run "complete_settings_and_normalization" {
       enforce_dns_only = false
       zone_defaults = {
         flatten_all_cnames  = false
-        foundation_dns      = true
         multi_provider      = false
         ns_ttl              = 86400
         secondary_overrides = false
         zone_mode           = " DNS_ONLY "
         internal_dns        = { reference_zone_id = "reference-zone-id" }
-        nameservers         = { type = " CLOUDFLARE.STANDARD.RANDOM " }
+        nameservers         = { type = " CLOUDFLARE.ADVANCED " }
         soa = {
           expire  = 604800
           min_ttl = 60 # The provider requires 60–86400 seconds.
@@ -34,10 +33,10 @@ run "complete_settings_and_normalization" {
     condition = (
       output.settings == cloudflare_account_dns_settings.this[0] && output.settings.account_id == var.account_id &&
       !output.settings.enforce_dns_only && !output.settings.zone_defaults.flatten_all_cnames &&
-      output.settings.zone_defaults.foundation_dns && !output.settings.zone_defaults.multi_provider &&
+      !output.settings.zone_defaults.multi_provider &&
       output.settings.zone_defaults.ns_ttl == 86400 && !output.settings.zone_defaults.secondary_overrides &&
       output.settings.zone_defaults.zone_mode == "dns_only" && output.settings.zone_defaults.internal_dns.reference_zone_id == "reference-zone-id" &&
-      output.settings.zone_defaults.nameservers.type == "cloudflare.standard.random" &&
+      output.settings.zone_defaults.nameservers.type == "cloudflare.advanced" &&
       output.settings.zone_defaults.soa.expire == 604800 && output.settings.zone_defaults.soa.min_ttl == 60 &&
       output.settings.zone_defaults.soa.mname == "Primary.Example.NET." && output.settings.zone_defaults.soa.refresh == 10000 &&
       output.settings.zone_defaults.soa.retry == 2400 && output.settings.zone_defaults.soa.rname == "Admin.Example.COM." &&

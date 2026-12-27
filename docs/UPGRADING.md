@@ -1,4 +1,23 @@
-# Upgrade from dns-record v1 to dns v2
+# Upgrade guide
+
+## Upgrade from v2 to v3
+
+v3 removes `foundation_dns` from `dns_settings` and from `settings.zone_defaults` of the account settings
+submodule. It requires `cloudflare/cloudflare` 5.29.0 or later, the first release without this attribute.
+
+Terraform ignores object attributes it does not know. A leftover `foundation_dns` therefore causes no error and
+has no effect, so search your configuration for it before upgrading:
+
+| v2                       | v3                                               |
+| ------------------------ | ------------------------------------------------ |
+| `foundation_dns = true`  | `nameservers = { type = "cloudflare.advanced" }` |
+| `foundation_dns = false` | `nameservers = { type = "cloudflare.standard" }` |
+| `foundation_dns = null`  | Remove the line                                  |
+
+If `nameservers.type` is already set, keep it and only remove `foundation_dns`.
+Resource addresses and state do not change. Run `terraform init -upgrade` and review the plan.
+
+## Upgrade from dns-record v1 to dns v2
 
 The repository is now `terraform-cloudflare-dns`; the intended Registry address is `terraform-cloudflare-modules/dns/cloudflare`.
 v2 changes both the public API and the Cloudflare provider major version. The old `v1.0.0` tag remains unchanged.
@@ -337,7 +356,7 @@ Record keys and addresses remain unchanged, and managing these settings does not
 Read the zone's current DNS settings before the first apply and review the configured
 changes as zone-wide writes. These are not defaults limited to records in this module.
 Only set properties you intend to manage, including nested SOA and nameserver properties.
-Leave deprecated `foundation_dns` unset when using the replacement `nameservers.type` configuration.
+Set `nameservers.type` to `cloudflare.advanced` for Advanced Nameservers.
 
 If a resource in the same state already manages the settings, move it rather than
 allowing two resources to write the same configuration:

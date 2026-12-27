@@ -55,10 +55,9 @@ variable "create_dns_settings" {
 }
 
 variable "dns_settings" {
-  description = "Zone-wide DNS settings, requiring create_dns_settings = true. Null properties defer to the provider; false, zero, and empty nested objects are passed through. Zone mode and nameserver type are trimmed/lowercased. foundation_dns is deprecated upstream; prefer nameservers.type."
+  description = "Zone-wide DNS settings, requiring create_dns_settings = true. Null properties defer to the provider; false, zero, and empty nested objects are passed through. Zone mode and nameserver type are trimmed/lowercased. Set nameservers.type to cloudflare.advanced for Advanced Nameservers."
   type = object({
     flatten_all_cnames  = optional(bool)
-    foundation_dns      = optional(bool)
     multi_provider      = optional(bool)
     ns_ttl              = optional(number)
     secondary_overrides = optional(bool)

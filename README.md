@@ -5,7 +5,7 @@ load balancing. Standalone submodules manage shared account settings, DNS Firewa
 monitor groups, internal views, and zone transfers.
 
 This replaces `terraform-cloudflare-dns-record`. Existing users should follow the
-[v2 migration guide](docs/UPGRADING.md) before changing their module source.
+[upgrade guide](docs/UPGRADING.md) before changing their module source.
 
 ## Usage
 
@@ -19,7 +19,7 @@ variable "zone_id" {
 
 module "dns" {
   source  = "terraform-cloudflare-modules/dns/cloudflare"
-  version = "~> 2.1"
+  version = "~> 3.0"
 
   zone_id = var.zone_id
   records = {
@@ -90,7 +90,7 @@ variable "cloudflare_account_id" {
 
 module "dns" {
   source  = "terraform-cloudflare-modules/dns/cloudflare"
-  version = "~> 2.0"
+  version = "~> 3.0"
 
   create_zone = true
   zone_name   = "example.com"
@@ -137,7 +137,7 @@ a zone lookup, or `create_zone = true`:
 ```hcl
 module "dns" {
   source  = "terraform-cloudflare-modules/dns/cloudflare"
-  version = "~> 2.0"
+  version = "~> 3.0"
 
   zone_name     = "example.com"
   create_dnssec = true
@@ -223,9 +223,8 @@ Settings require explicit ownership even when you already manage the zone or DNS
 | `secondary_overrides` | Permit override behavior for secondary zones. |
 | `zone_mode` | `standard`, `cdn_only`, or `dns_only`; trimmed and lowercased. |
 | `internal_dns.reference_zone_id` | Reference zone for internal DNS fallback. |
-| `nameservers` | Required `type`, optional `ns_set` and `nameserver_set_id`; only `type` is trimmed and lowercased. |
+| `nameservers` | Required `type`, optional `ns_set` and `nameserver_set_id`; only `type` is trimmed and lowercased. `cloudflare.advanced` turns Advanced Nameservers on. |
 | `soa` | `expire`, `min_ttl`, `mname`, `refresh`, `retry`, `rname`, and `ttl`. SOA names are passed through unchanged. |
-| `foundation_dns` | Deprecated upstream compatibility field; prefer `nameservers.type` for Advanced Nameservers. |
 
 Null values defer to the provider. Explicit false, zero, and optional empty objects are
 forwarded, subject to upstream validation. Partial nested objects retain unset fields as null;
@@ -447,7 +446,7 @@ objects to an internal [typed input module](modules/record-inputs/README.md). Th
 `records` exposes the entire expanded resource map: `module.dns.records["www"].id`, `.name`, `.proxied`, `.proxiable`, and other upstream fields.
 `proxied` means enabled; `proxiable` means capable. Metadata remains the upstream JSON string `meta`. List entries are available as `module.dns.records["mail[0]"]`, `module.dns.records["mail[1]"]`, and so on.
 
-The implementation requires Terraform >= 1.8 and Cloudflare >= 5.28.0, < 6.0.0.
+The implementation requires Terraform >= 1.8 and Cloudflare >= 5.29.0, < 6.0.0.
 The test matrix covers Terraform 1.8.5/1.16.6 and OpenTofu 1.13.1.
 Tests mock Cloudflare; live API behavior and the v1 state migration need separate verification before release.
 See [UPGRADING.md](docs/UPGRADING.md) for migration and Formr coverage checks,
@@ -474,13 +473,13 @@ records = {
 | Name | Version |
 | ---- | ------- |
 | terraform | >= 1.8 |
-| cloudflare | >= 5.28.0, < 6.0.0 |
+| cloudflare | >= 5.29.0, < 6.0.0 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| cloudflare | >= 5.28.0, < 6.0.0 |
+| cloudflare | >= 5.29.0, < 6.0.0 |
 
 ## Resources
 
@@ -504,7 +503,7 @@ records = {
 | create\_dnssec | Whether to manage DNSSEC for the selected zone, independently of zone ownership. Set dnssec.status to active to enable signing. Removing managed DNSSEC invokes provider deletion; coordinate parent DS removal first. | `bool` | `false` | no |
 | create\_zone | Whether to manage the zone itself. Requires zone\_name and account\_id; excludes zone\_id and zone\_filter. Import an existing zone before applying to adopt it. | `bool` | `false` | no |
 | defaults | Record defaults. Non-null per-record values override these; empty comments, empty tags, and empty settings explicitly override defaults. Settings are replaced as a whole. | ```object({ comment = optional(string) include_shadow_metadata = optional(bool) private_routing = optional(bool) proxied = optional(bool, false) tags = optional(set(string)) ttl = optional(number, 1) settings = optional(object({ flatten_cname = optional(bool) ipv4_only = optional(bool) ipv6_only = optional(bool) })) })``` | `{}` | no |
-| dns\_settings | Zone-wide DNS settings, requiring create\_dns\_settings = true. Null properties defer to the provider; false, zero, and empty nested objects are passed through. Zone mode and nameserver type are trimmed/lowercased. foundation\_dns is deprecated upstream; prefer nameservers.type. | ```object({ flatten_all_cnames = optional(bool) foundation_dns = optional(bool) multi_provider = optional(bool) ns_ttl = optional(number) secondary_overrides = optional(bool) zone_mode = optional(string) internal_dns = optional(object({ reference_zone_id = optional(string) })) nameservers = optional(object({ type = string ns_set = optional(number) nameserver_set_id = optional(string) })) soa = optional(object({ expire = optional(number) min_ttl = optional(number) mname = optional(string) refresh = optional(number) retry = optional(number) rname = optional(string) ttl = optional(number) })) })``` | `{}` | no |
+| dns\_settings | Zone-wide DNS settings, requiring create\_dns\_settings = true. Null properties defer to the provider; false, zero, and empty nested objects are passed through. Zone mode and nameserver type are trimmed/lowercased. Set nameservers.type to cloudflare.advanced for Advanced Nameservers. | ```object({ flatten_all_cnames = optional(bool) multi_provider = optional(bool) ns_ttl = optional(number) secondary_overrides = optional(bool) zone_mode = optional(string) internal_dns = optional(object({ reference_zone_id = optional(string) })) nameservers = optional(object({ type = string ns_set = optional(number) nameserver_set_id = optional(string) })) soa = optional(object({ expire = optional(number) min_ttl = optional(number) mname = optional(string) refresh = optional(number) retry = optional(number) rname = optional(string) ttl = optional(number) })) })``` | `{}` | no |
 | dnssec | DNSSEC properties, requiring create\_dnssec = true. Status accepts active or disabled and is trimmed/lowercased. Null properties defer to the provider; explicit false values are preserved. Registrar or parent-zone DS publication is managed separately. | ```object({ status = optional(string) dnssec_multi_signer = optional(bool) dnssec_presigned = optional(bool) dnssec_use_nsec3 = optional(bool) })``` | `{}` | no |
 | load\_balancer\_monitors | Account-level health monitors keyed by stable identifiers. account\_id defaults to the module account\_id. Monitor type and HTTP method are normalized; bodies, paths, headers, and other settings pass through unchanged. | ```map(object({ account_id = optional(string) allow_insecure = optional(bool) consecutive_down = optional(number) consecutive_up = optional(number) description = optional(string) expected_body = optional(string) expected_codes = optional(string) follow_redirects = optional(bool) header = optional(map(list(string))) interval = optional(number) method = optional(string) path = optional(string) port = optional(number) probe_zone = optional(string) retries = optional(number) timeout = optional(number) type = optional(string) }))``` | `{}` | no |
 | load\_balancer\_pools | Account-level pools keyed by stable identifiers. Name defaults to the key; account\_id defaults to the module account\_id. Monitor accepts a managed monitor key or an existing ID. All configurable upstream properties are available. | ```map(object({ account_id = optional(string) check_regions = optional(list(string)) description = optional(string) enabled = optional(bool) health_sources = optional(list(string)) latitude = optional(number) load_shedding = optional(object({ default_percent = optional(number) default_policy = optional(string) session_percent = optional(number) session_policy = optional(string) })) longitude = optional(number) minimum_origins = optional(number) monitor = optional(string) monitor_group = optional(string) name = optional(string) notification_email = optional(string) notification_filter = optional(object({ origin = optional(object({ disable = optional(bool) healthy = optional(bool) })) pool = optional(object({ disable = optional(bool) healthy = optional(bool) })) })) origin_steering = optional(object({ policy = optional(string) })) origins = list(object({ address = optional(string) enabled = optional(bool) flatten_cname = optional(bool) header = optional(object({ host = optional(list(string)) })) name = optional(string) port = optional(number) virtual_network_id = optional(string) weight = optional(number) })) }))``` | `{}` | no |
