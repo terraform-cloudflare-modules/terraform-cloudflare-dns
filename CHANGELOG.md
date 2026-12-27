@@ -1,3 +1,15 @@
+## [3.0.0](https://github.com/terraform-cloudflare-modules/terraform-cloudflare-dns/compare/v2.1.0...v3.0.0) (2026-12-27)
+
+### ⚠ BREAKING CHANGES
+
+* foundation_dns has no effect any more. Set
+nameservers.type to cloudflare.advanced to turn Advanced Nameservers on,
+or to cloudflare.standard to turn them off.
+
+### Bug Fixes
+
+* remove foundation_dns, which the provider dropped ([9f4985d](https://github.com/terraform-cloudflare-modules/terraform-cloudflare-dns/commit/9f4985dbf43b78c3fe56e75f413e286610daa31b))
+
 ## [2.1.0](https://github.com/terraform-cloudflare-modules/terraform-cloudflare-dns/compare/v2.0.0...v2.1.0) (2026-10-15)
 
 ### Features
