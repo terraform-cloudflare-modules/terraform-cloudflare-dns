@@ -73,6 +73,6 @@ A person has to be able to read and audit everything here.
 - The root handles zone selection, record validation, resource identity and load balancing. `modules/record-inputs/` normalizes record types.
 - `modules/` also holds the public modules for account settings, DNS Firewall, internal views, monitor groups and zone transfers.
 - `.github/` holds CI, linter settings, dependency updates, ownership and issue templates.
-- `docs/` holds contributor and upgrade guidance, planned work and the generated `SCHEMA.md`. Each public submodule has its own report.
+- `docs/` holds contributor and upgrade guidance, planned work, resource ownership in `ARCHITECTURE.md` and the generated `SCHEMA.md`. Each public submodule has its own report.
 - `examples/basic/` and `examples/full/` cover the root. `examples/modules/` has one configuration per public submodule.
 - The root and each public submodule have native tests and a `tests/fixtures/unknown/` configuration. The root also has `tests/fixtures/content/`.

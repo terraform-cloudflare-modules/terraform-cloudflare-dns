@@ -146,8 +146,8 @@ formr check modules/zone-transfers --schema-file secrets/schema.json \
   --report modules/zone-transfers/docs/SCHEMA.md
 ```
 
-The supplied raw schema snapshot does not include engine/provider version
-provenance. Refresh it with provenance before publication. Mock tests exercise
+Regenerate the report with engine and provider versions before the next release.
+Mock tests exercise
 references, account overrides, complete outputs, disabling, and unknown values.
 They do not verify actual transfers or API restrictions; verify AXFR/IXFR, NOTIFY,
 TSIG authentication, SOA progression, and a second no-change plan with test zones.
@@ -207,7 +207,7 @@ TSIG authentication, SOA progression, and a second no-change plan with test zone
 
 See [CONTRIBUTING.md](../../docs/CONTRIBUTING.md) for contribution guidelines and
 [UPGRADING.md](../../docs/UPGRADING.md) for adoption and migration guidance.
-The generated [schema report](docs/SCHEMA.md) documents provider coverage.
+See [resource ownership and omissions](../../docs/ARCHITECTURE.md#coverage) and the [generated schema report](docs/SCHEMA.md).
 
 ## Authors
 

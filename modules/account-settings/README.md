@@ -45,11 +45,8 @@ inherit these defaults, add `depends_on = [module.account_settings]` to those zo
 module calls. See the [composed example](../../examples/modules/account-settings/main.tf).
 [Cloudflare's zone-default documentation][defaults] describes availability and behavior.
 
-All configurable account fields are exposed: enforcement, CNAME flattening,
-multi-provider behavior, NS TTL, secondary overrides, zone mode,
-internal reference zone, nameserver type, and every SOA property. The account
-schema differs from zone DNS settings: `nameservers.type` is optional here, and
-there are no account-default `ns_set` or `nameserver_set_id` fields in the supplied schema.
+The account defaults make `nameservers.type` optional. To select a specific nameserver set, use the
+[zone DNS settings](../../README.md#zone-dns-settings).
 
 Zone mode and nameserver type are trimmed and lowercased. SOA names and reference
 IDs pass through unchanged. Null optional fields defer to the provider; explicit
@@ -92,8 +89,8 @@ formr check modules/account-settings --schema-file secrets/schema.json \
   --report modules/account-settings/docs/SCHEMA.md
 ```
 
-The supplied raw snapshot lacks engine/provider version provenance; refresh it
-with provenance before publication. Native mock tests cover configuration,
+Use a schema with engine and provider versions to preserve the provenance in the report.
+Native mock tests cover configuration,
 outputs, disabling, account checks, and unknown inputs. They do not verify live
 API behavior or account entitlements. Exercise creation, updates, a second
 no-change plan, and removal in a dedicated test account before production use.
@@ -141,7 +138,7 @@ and null behavior when disabled.
 
 See [CONTRIBUTING.md](../../docs/CONTRIBUTING.md) for contribution guidelines and
 [UPGRADING.md](../../docs/UPGRADING.md) for adoption and migration guidance.
-The generated [schema report](docs/SCHEMA.md) documents provider coverage.
+See [resource ownership and omissions](../../docs/ARCHITECTURE.md#coverage) and the [generated schema report](docs/SCHEMA.md).
 
 ## Authors
 

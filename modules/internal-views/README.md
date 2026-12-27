@@ -93,8 +93,8 @@ formr check modules/internal-views --schema-file secrets/schema.json \
   --report modules/internal-views/docs/SCHEMA.md
 ```
 
-The supplied raw snapshot lacks engine/provider version provenance; refresh it
-with provenance before publication. Native mock tests cover configuration,
+Regenerate the report with engine and provider versions before the next release.
+Native mock tests cover configuration,
 outputs, disabling, account checks, and unknown inputs. They do not verify live
 API behavior or account entitlements. Exercise creation, updates, a second
 no-change plan, and removal in a dedicated test account before production use.
@@ -138,7 +138,7 @@ no-change plan, and removal in a dedicated test account before production use.
 
 See [CONTRIBUTING.md](../../docs/CONTRIBUTING.md) for contribution guidelines and
 [UPGRADING.md](../../docs/UPGRADING.md) for adoption and migration guidance.
-The generated [schema report](docs/SCHEMA.md) documents provider coverage.
+See [resource ownership and omissions](../../docs/ARCHITECTURE.md#coverage) and the [generated schema report](docs/SCHEMA.md).
 
 ## Authors
 

@@ -19,7 +19,7 @@ Resource addresses and state do not change. Run `terraform init -upgrade` and re
 
 ## Upgrade from dns-record v1 to dns v2
 
-The repository is now `terraform-cloudflare-dns`; the intended Registry address is `terraform-cloudflare-modules/dns/cloudflare`.
+The repository is now `terraform-cloudflare-dns`; the Registry address is `terraform-cloudflare-modules/dns/cloudflare`.
 v2 changes both the public API and the Cloudflare provider major version. The old `v1.0.0` tag remains unchanged.
 
 The source-address rename itself does not change resource addresses.
@@ -188,12 +188,9 @@ The current default policy checks inventory completeness and unresolved
 analysis. Strict interface coverage and exception annotations are not yet
 implemented, so a passing default check does not approve omitted fields.
 Review every added, removed or changed provider property when updating versions.
-Every configurable resource and zone-filter field must remain reachable through
-the typed inputs; computed fields remain available through the whole-object outputs.
+Compare the typed inputs and whole-object outputs with the [documented omissions](ARCHITECTURE.md#left-out).
 Provider authentication and other provider configuration belong to the caller.
 
-The data source's `zone_id` selector is deliberately omitted: direct IDs bypass
-lookup, while `zone_name` and `zone_filter` select zones through its filter.
 The current Formr analysis labels DNSSEC and DNS settings results as unused because
 it does not trace their `one(...)` outputs. Those outputs return complete resource
 objects; the tests check both their values and null behavior when unmanaged.
@@ -216,8 +213,7 @@ when adopting them. Follow the shared
 Complete the provider checks and disposable-zone migration verification before
 publishing further changes, and check the version in the README usage example.
 
-Publish `terraform-cloudflare-dns` through the Terraform Registry UI as
-`terraform-cloudflare-modules/dns/cloudflare`, then verify installation in a fresh
+Verify that the target version of `terraform-cloudflare-modules/dns/cloudflare` installs in a fresh
 consumer root. Registry publication is separate from creating a GitHub release;
 historical semantic-version tags may also be indexed.
 
@@ -433,8 +429,8 @@ between states, coordinate the handoff before applying. For unmanaged remote
 resources, use the import procedure documented for the installed provider version
 and the resource type; zone-scoped and account-scoped import identifiers differ.
 
-The Formr report includes every configurable field of the balancer, pool, and
-monitor resources in the supplied schema. Native mock tests cover references,
+Check the [load balancer omissions](ARCHITECTURE.md#left-out) before adopting an existing configuration.
+Native mock tests cover references,
 ordered steering rules, explicit empty values, and unknown resource IDs. Before
 production adoption, verify health checks, DNS answers by region, failover, a
 second no-change plan, and deletion behavior using a dedicated test hostname.

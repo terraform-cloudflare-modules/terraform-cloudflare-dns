@@ -313,17 +313,11 @@ only pools or monitors are configured.
 
 A matching managed key takes precedence over a literal ID. Unmatched strings are
 forwarded as IDs, so a misspelled key is rejected by the API rather than creating
-another resource. Avoid keys that collide with external IDs. To share pools or
-monitors between module instances, pass their output IDs to the consuming instance;
-only one instance should own each shared resource.
+another resource. Avoid keys that collide with external IDs.
 Map keys must be known at plan time; account IDs, endpoint values, and generated
-resource IDs may be unknown. Reference dependencies order monitors, pools, and
-load balancers automatically. Zone DNS settings and DNSSEC precede load balancers.
+resource IDs may be unknown.
 
-Every configurable property in the supplied provider schema is exposed, including
-nested rules, fixed responses, affinity, location strategy, adaptive routing,
-origin steering, load shedding, notifications, and monitor probes. The typed
-inputs below and [schema report](docs/SCHEMA.md) list all fields. Apart from the
+See [load balancing coverage](docs/ARCHITECTURE.md#left-out) for the limit on pool sets. Apart from the
 `proxied` default, optional null properties defer to the provider; explicit false,
 zero, empty collections, and empty optional objects pass
 through. Cloudflare validates supported combinations and plan restrictions.
@@ -349,24 +343,10 @@ Replace the documentation IPs with reachable endpoints before applying the examp
 
 ## Standalone submodules
 
-The root module manages one zone and its DNS features. Account-wide and shared
-resources have separate owners, so they can be reused across zone module instances:
-
-| Submodule | Ownership and composition |
-| --- | --- |
-| [account-settings](modules/account-settings/README.md) | One account's DNS-only enforcement and defaults for new zones. |
-| [monitor-groups](modules/monitor-groups/README.md) | Groups of existing health monitors; pass group IDs to load-balancing pools. |
-| [dns-firewall](modules/dns-firewall/README.md) | Firewall clusters protecting external authoritative DNS servers. |
-| [internal-views](modules/internal-views/README.md) | Views associating internal zone IDs; pass root module zone outputs as members. |
-| [zone-transfers](modules/zone-transfers/README.md) | Shared ACLs, TSIG keys, peers, and incoming/outgoing transfers for multiple zones. |
-
-These submodules are called independently; existing root module invocations do
-not acquire their resources. Gateway policies belong to a separate Zero Trust configuration.
-
-Submodule examples live under [`examples/modules`](examples/modules); root-module
-examples remain directly under `examples`.
-
-`modules/record-inputs` remains an internal type-normalization helper.
+Use the [submodule examples](examples/modules) to call [account settings](modules/account-settings/README.md),
+[monitor groups](modules/monitor-groups/README.md), [DNS Firewall](modules/dns-firewall/README.md),
+[internal views](modules/internal-views/README.md) or [zone transfers](modules/zone-transfers/README.md).
+See [shared resources](docs/ARCHITECTURE.md#shared-resources) before sharing their outputs across zones.
 
 ## Records and defaults
 
@@ -535,7 +515,8 @@ records = {
 
 See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for contribution guidelines and
 [UPGRADING.md](docs/UPGRADING.md) for adoption and migration guidance.
-The generated [schema report](docs/SCHEMA.md) documents provider coverage.
+The [architecture guide](docs/ARCHITECTURE.md) explains resource ownership and omissions.
+The [generated schema report](docs/SCHEMA.md) lists the provider fields.
 
 ## Authors
 

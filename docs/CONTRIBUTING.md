@@ -29,6 +29,7 @@ Keep generated provider coverage in the [root report](SCHEMA.md) and each public
 Use the Formr commands in the [upgrade guide][upgrading] to regenerate and check the reports.
 Formr controls their layout, so CI and pre-commit exclude these reports from Markdown lint.
 Handwritten documentation retains the line-length limit.
+Document resource ownership and reasons for omissions in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Documentation style
 
