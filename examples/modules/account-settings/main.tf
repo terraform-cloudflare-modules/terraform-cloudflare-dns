@@ -8,7 +8,6 @@ module "account_settings" {
     enforce_dns_only = false
     zone_defaults = {
       flatten_all_cnames  = false
-      foundation_dns      = null                         # Deprecated: prefer nameservers.type.
       internal_dns        = { reference_zone_id = null } # Internal zones only.
       multi_provider      = false
       secondary_overrides = false

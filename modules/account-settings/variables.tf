@@ -22,7 +22,6 @@ variable "settings" {
     enforce_dns_only = optional(bool)
     zone_defaults = optional(object({
       flatten_all_cnames = optional(bool)
-      foundation_dns     = optional(bool)
       internal_dns = optional(object({
         reference_zone_id = optional(string)
       }))

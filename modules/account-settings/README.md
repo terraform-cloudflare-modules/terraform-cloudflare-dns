@@ -46,7 +46,7 @@ module calls. See the [composed example](../../examples/modules/account-settings
 [Cloudflare's zone-default documentation][defaults] describes availability and behavior.
 
 All configurable account fields are exposed: enforcement, CNAME flattening,
-Foundation DNS, multi-provider behavior, NS TTL, secondary overrides, zone mode,
+multi-provider behavior, NS TTL, secondary overrides, zone mode,
 internal reference zone, nameserver type, and every SOA property. The account
 schema differs from zone DNS settings: `nameservers.type` is optional here, and
 there are no account-default `ns_set` or `nameserver_set_id` fields in the supplied schema.
@@ -108,13 +108,13 @@ and null behavior when disabled.
 | Name | Version |
 | ---- | ------- |
 | terraform | >= 1.8 |
-| cloudflare | >= 5.28.0, < 6.0.0 |
+| cloudflare | >= 5.29.0, < 6.0.0 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| cloudflare | >= 5.28.0, < 6.0.0 |
+| cloudflare | >= 5.29.0, < 6.0.0 |
 
 ## Resources
 
@@ -128,7 +128,7 @@ and null behavior when disabled.
 | ---- | ----------- | ---- | ------- | :------: |
 | account\_id | Account to manage. Required when create is true. | `string` | `null` | no |
 | create | Whether to manage resources in this submodule. Must be known at plan time. | `bool` | `true` | no |
-| settings | Account-wide DNS enforcement and defaults for newly created zones. Null optional fields defer to the provider; explicit false, zero, and empty collections/objects pass through. | ```object({ enforce_dns_only = optional(bool) zone_defaults = optional(object({ flatten_all_cnames = optional(bool) foundation_dns = optional(bool) internal_dns = optional(object({ reference_zone_id = optional(string) })) multi_provider = optional(bool) nameservers = optional(object({ type = optional(string) })) ns_ttl = optional(number) secondary_overrides = optional(bool) soa = optional(object({ expire = optional(number) min_ttl = optional(number) mname = optional(string) refresh = optional(number) retry = optional(number) rname = optional(string) ttl = optional(number) })) zone_mode = optional(string) })) })``` | `{}` | no |
+| settings | Account-wide DNS enforcement and defaults for newly created zones. Null optional fields defer to the provider; explicit false, zero, and empty collections/objects pass through. | ```object({ enforce_dns_only = optional(bool) zone_defaults = optional(object({ flatten_all_cnames = optional(bool) internal_dns = optional(object({ reference_zone_id = optional(string) })) multi_provider = optional(bool) nameservers = optional(object({ type = optional(string) })) ns_ttl = optional(number) secondary_overrides = optional(bool) soa = optional(object({ expire = optional(number) min_ttl = optional(number) mname = optional(string) refresh = optional(number) retry = optional(number) rname = optional(string) ttl = optional(number) })) zone_mode = optional(string) })) })``` | `{}` | no |
 
 ## Outputs
 

@@ -161,13 +161,13 @@ TSIG authentication, SOA progression, and a second no-change plan with test zone
 | Name | Version |
 | ---- | ------- |
 | terraform | >= 1.8 |
-| cloudflare | >= 5.28.0, < 6.0.0 |
+| cloudflare | >= 5.29.0, < 6.0.0 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| cloudflare | >= 5.28.0, < 6.0.0 |
+| cloudflare | >= 5.29.0, < 6.0.0 |
 
 ## Resources
 

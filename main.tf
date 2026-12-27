@@ -49,7 +49,6 @@ resource "cloudflare_zone_dns_settings" "this" {
 
   zone_id             = local.zone_id
   flatten_all_cnames  = var.dns_settings.flatten_all_cnames
-  foundation_dns      = var.dns_settings.foundation_dns
   multi_provider      = var.dns_settings.multi_provider
   ns_ttl              = var.dns_settings.ns_ttl
   secondary_overrides = var.dns_settings.secondary_overrides

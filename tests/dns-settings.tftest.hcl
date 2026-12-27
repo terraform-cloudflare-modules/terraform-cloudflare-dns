@@ -30,7 +30,6 @@ run "direct_id_settings_and_complete_output" {
     create_dns_settings = true
     dns_settings = {
       flatten_all_cnames  = false
-      foundation_dns      = false
       multi_provider      = false
       ns_ttl              = 86400
       secondary_overrides = false
@@ -54,7 +53,7 @@ run "direct_id_settings_and_complete_output" {
     condition = (
       output.dns_settings == cloudflare_zone_dns_settings.this[0] &&
       output.dns_settings.zone_id == var.zone_id && output.dns_settings.zone_mode == "standard" &&
-      !output.dns_settings.flatten_all_cnames && !output.dns_settings.foundation_dns &&
+      !output.dns_settings.flatten_all_cnames &&
       !output.dns_settings.multi_provider && !output.dns_settings.secondary_overrides &&
       output.dns_settings.ns_ttl == 86400 && output.dns_settings.nameservers.type == "cloudflare.standard" &&
       output.dns_settings.nameservers.ns_set == 2

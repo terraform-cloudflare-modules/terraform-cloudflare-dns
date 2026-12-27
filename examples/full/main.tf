@@ -16,7 +16,6 @@ module "dns" {
 
   create_dns_settings = true
   dns_settings = {
-    foundation_dns      = null                         # Deprecated: use nameservers.type instead.
     internal_dns        = { reference_zone_id = null } # Only for internal zone fallback.
     flatten_all_cnames  = false
     multi_provider      = true
