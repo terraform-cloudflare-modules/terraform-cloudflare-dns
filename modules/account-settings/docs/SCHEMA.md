@@ -6,26 +6,26 @@ Report format 1. Every field of every provider configuration, resource and data 
 
 ## Provenance
 
-| Item                                          | Value                          |
-| --------------------------------------------- | ------------------------------ |
-| Engine                                        | unknown                        |
-| Schema format                                 | 1.0                            |
-| `registry.terraform.io/cloudflare/cloudflare` | unknown (not in the lock file) |
+| Item                                          | Value            |
+| --------------------------------------------- | ---------------- |
+| Engine                                        | terraform 1.17.3 |
+| Schema format                                 | 1.0              |
+| `registry.terraform.io/cloudflare/cloudflare` | 5.30.0           |
 
 ## Summary
 
-| Measurement            | Leaves | Breakdown                                                                            |
-| ---------------------- | ------ | ------------------------------------------------------------------------------------ |
-| Inventory              | 23     | complete: 27 nodes, 23 leaves                                                        |
-| Resource inputs        | 17     | 15 direct, 2 transformed, 0 derived, 0 fixed, 0 omitted, 0 unresolved                |
-| Resource results       | 17     | 0 exported, 0 partially-exported, 0 internal, 17 unused                              |
-| Data-source selectors  | 0      | 0 direct, 0 transformed, 0 derived, 0 fixed, 0 omitted, 0 unresolved                 |
-| Data-source results    | 0      | 0 exported, 0 partially-exported, 0 internal, 0 unused                               |
-| Provider configuration | 6      | 6 caller-owned, 0 direct, 0 transformed, 0 derived, 0 fixed, 0 omitted, 0 unresolved |
+| Measurement            | Leaves | Breakdown                                                                             |
+| ---------------------- | ------ | ------------------------------------------------------------------------------------- |
+| Inventory              | 26     | complete: 30 nodes, 26 leaves                                                         |
+| Resource inputs        | 16     | 14 direct, 2 transformed, 0 derived, 0 fixed, 0 omitted, 0 unresolved                 |
+| Resource results       | 16     | 0 exported, 0 partially-exported, 0 internal, 16 unused                               |
+| Data-source selectors  | 0      | 0 direct, 0 transformed, 0 derived, 0 fixed, 0 omitted, 0 unresolved                  |
+| Data-source results    | 0      | 0 exported, 0 partially-exported, 0 internal, 0 unused                                |
+| Provider configuration | 10     | 10 caller-owned, 0 direct, 0 transformed, 0 derived, 0 fixed, 0 omitted, 0 unresolved |
 
 ## Diagnostics
 
-- **warning** (`.`): schema file carries no provenance: engine and provider releases are unknown
+None.
 
 ## Provider configuration
 
@@ -40,6 +40,10 @@ Configured by the caller. These fields are the caller's to set, not missing modu
 | `api_user_service_key`       | `string` | optional, sensitive | caller-owned | 09ada552ee27 |
 | `base_url`                   | `string` | optional            | caller-owned | 355f38644293 |
 | `email`                      | `string` | optional            | caller-owned | 355f38644293 |
+| `max_backoff`                | `number` | optional            | caller-owned | 574fc18f2801 |
+| `min_backoff`                | `number` | optional            | caller-owned | 574fc18f2801 |
+| `retries`                    | `number` | optional            | caller-owned | 574fc18f2801 |
+| `rps`                        | `number` | optional            | caller-owned | 574fc18f2801 |
 | `user_agent_operator_suffix` | `string` | optional            | caller-owned | 355f38644293 |
 
 ## Declarations
@@ -53,9 +57,8 @@ Configured by the caller. These fields are the caller's to set, not missing modu
 | ---------------------------------------------- | -------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------ | --------- | ------------ |
 | `account_id`                                   | `string` | required          | direct: `var.account_id`                                                                                                                                                                                              | unconditional | unused | automatic | 775cc37d09f9 |
 | `enforce_dns_only`                             | `bool`   | optional          | direct: `var.settings.enforce_dns_only`                                                                                                                                                                               | unconditional | unused | automatic | 7d18f24cc98a |
-| `zone_defaults`                                | `nested` | optional+computed | transformed: `var.settings.zone_defaults`, `var.settings.zone_defaults.nameservers`, `var.settings.zone_defaults.nameservers.type`, `var.settings.zone_defaults.zone_mode`; forces `nameservers`, `type`, `zone_mode` | conditional   | unused | automatic | 74650ccfdc23 |
+| `zone_defaults`                                | `nested` | optional+computed | transformed: `var.settings.zone_defaults`, `var.settings.zone_defaults.nameservers`, `var.settings.zone_defaults.nameservers.type`, `var.settings.zone_defaults.zone_mode`; forces `nameservers`, `type`, `zone_mode` | conditional   | unused | automatic | 329761c3bb24 |
 | `zone_defaults.flatten_all_cnames`             | `bool`   | optional          | direct: `var.settings.zone_defaults.flatten_all_cnames`                                                                                                                                                               | conditional   | unused | automatic | 7d18f24cc98a |
-| `zone_defaults.foundation_dns`                 | `bool`   | optional          | direct: `var.settings.zone_defaults.foundation_dns`                                                                                                                                                                   | conditional   | unused | automatic | 7d18f24cc98a |
 | `zone_defaults.internal_dns`                   | `nested` | optional+computed | direct: `var.settings.zone_defaults.internal_dns`                                                                                                                                                                     | conditional   | unused | automatic | d91b43090d3a |
 | `zone_defaults.internal_dns.reference_zone_id` | `string` | optional          | direct: `var.settings.zone_defaults.internal_dns.reference_zone_id`                                                                                                                                                   | conditional   | unused | automatic | 355f38644293 |
 | `zone_defaults.multi_provider`                 | `bool`   | optional          | direct: `var.settings.zone_defaults.multi_provider`                                                                                                                                                                   | conditional   | unused | automatic | 7d18f24cc98a |

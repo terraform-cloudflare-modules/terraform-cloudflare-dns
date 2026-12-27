@@ -16,6 +16,8 @@ Keep record map keys and resource addresses stable as capabilities are added.
 Workers belongs in a separate product module, `terraform-cloudflare-workers`.
 Gateway policies and resolver/client connectivity belong in a future Zero Trust module.
 
+- [ ] Offer the `pool_sets` block of `cloudflare_load_balancer`. The coverage report lists its fields as omitted.
+
 ## ✏️ Planned Changes
 
 Before publishing the next feature release, regenerate the reviewed Formr schema reports with engine and provider version provenance, run the
