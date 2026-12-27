@@ -30,7 +30,7 @@ The migration below still needs verification against live Cloudflare state. Nati
 ## 1. Prepare the existing configuration
 
 Use Terraform >= 1.8 for provider-supported moves between resource types.
-The test matrix covers Terraform 1.8.5/1.16.6 and OpenTofu 1.13.1. Verify migration with the engine you use;
+The test matrix covers Terraform 1.8.5/1.16.6 and OpenTofu 1.11.14/1.13.1. Verify migration with the engine you use;
 do not infer OpenTofu migration support from Terraform's version numbers.
 
 Back up the consumer's state and retain the current configuration and dependency lockfile.
@@ -78,7 +78,7 @@ Do not downgrade a workspace already beyond a particular step.
 
 ## 3. Change the module API and provider together
 
-After v2 is published:
+Use the v2 release for this migration step.
 
 ```hcl
 module "dns" {
@@ -126,17 +126,17 @@ If migration fails, keep the state backup and lockfile; do not apply a replaceme
 
 ## Input and output mapping
 
-| v1 | v2 |
-| --- | --- |
-| `domain` | `zone_name`, or replace lookup with `zone_id` |
-| `dns_record_name` | `records[key].name`; use `full_name` for an existing FQDN |
-| `dns_record_type` | `records[key].type` (now required) |
-| `dns_record_value` | `records[key].content` |
-| `use_cf_proxy` | `records[key].proxied` |
-| `comment` | `records[key].comment`, or `defaults.comment` |
-| `hostname` output | `records[key].name` when using lookup mode or an explicit FQDN |
-| `proxiable` output | `records[key].proxied` to preserve its old behavior |
-| Actual proxy capability | `records[key].proxiable` |
+| v1                      | v2                                                             |
+| ----------------------- | -------------------------------------------------------------- |
+| `domain`                | `zone_name`, or replace lookup with `zone_id`                  |
+| `dns_record_name`       | `records[key].name`; use `full_name` for an existing FQDN      |
+| `dns_record_type`       | `records[key].type` (now required)                             |
+| `dns_record_value`      | `records[key].content`                                         |
+| `use_cf_proxy`          | `records[key].proxied`                                         |
+| `comment`               | `records[key].comment`, or `defaults.comment`                  |
+| `hostname` output       | `records[key].name` when using lookup mode or an explicit FQDN |
+| `proxiable` output      | `records[key].proxied` to preserve its old behavior            |
+| Actual proxy capability | `records[key].proxiable`                                       |
 
 The old `proxiable` output was misnamed: it returned whether proxying was enabled.
 
@@ -160,10 +160,10 @@ Do not create a second managed resource for a record already tracked in state.
 
 ## Checks
 
-Run `terraform init -backend=false`, `terraform validate`, and `terraform test`
-(or the equivalent `tofu` commands). Initialize and validate both examples and
-the unknown-value test fixture separately. Tests mock Cloudflare resources; no
-cloud credentials are needed and no real DNS records are created.
+Run `pre-commit run --all-files`. Run `terraform init -backend=false`, `terraform validate`, and `terraform test`
+in the root and each public submodule. Repeat with OpenTofu. Initialize and validate all seven examples,
+`modules/record-inputs/`, each unknown-value fixture and the root content fixture separately.
+Tests mock Cloudflare resources. They need no credentials and create no real DNS records.
 
 Before a production release, use a dedicated test zone to exercise creation,
 a second no-change plan, content updates, comment/tag clearing, and teardown.
@@ -180,8 +180,9 @@ and provider selections recorded in the report's provenance.
 
 An existing `terraform providers schema -json` snapshot can be used without starting
 the provider: add `--schema-file secrets/schema.json` to both Formr commands.
-The current report was generated from such a snapshot, which does not record engine
-or provider versions. Regenerate it with version provenance before publication.
+The root and account settings reports record Terraform 1.17.3 and Cloudflare 5.30.0.
+The other four reports lack engine and provider versions. Regenerate them with version provenance before publication.
+Run the same Formr commands from each public submodule to maintain its own `docs/SCHEMA.md`.
 
 The current default policy checks inventory completeness and unresolved
 analysis. Strict interface coverage and exception annotations are not yet
@@ -202,6 +203,7 @@ converted to numbers at the resource boundary and NAPTR flags kept as strings.
 Review this transformation and all name/default handling when assessing coverage.
 
 Regenerate README inputs/outputs with `terraform-docs -c .github/linters/.terraform-docs.yml .`.
+Repeat with each child module directory in place of the final `.`.
 Resource IDs remain provider-managed. Removed provider fields are not reintroduced as inputs;
 still-configurable deprecated settings are identified with their preferred replacement.
 
@@ -212,7 +214,7 @@ postdate the latest release; use the corresponding release or an explicit revisi
 when adopting them. Follow the shared
 [CI and release process](CONTRIBUTING.md#continuous-integration-and-releases).
 Complete the provider checks and disposable-zone migration verification before
-publishing further changes, and update the README release-status paragraph.
+publishing further changes, and check the version in the README usage example.
 
 Publish `terraform-cloudflare-dns` through the Terraform Registry UI as
 `terraform-cloudflare-modules/dns/cloudflare`, then verify installation in a fresh

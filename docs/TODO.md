@@ -1,6 +1,6 @@
 # ✅ Terraform Cloudflare Modules - `TODO`s
 
-The product boundary is Cloudflare DNS. The v2 implementation manages records with optional ownership of their zone,
+The product boundary is Cloudflare DNS. The module manages records with optional ownership of their zone,
 DNSSEC configuration, zone-wide DNS settings, and load balancing with pools and health monitors.
 Standalone submodules manage account DNS settings, monitor groups, DNS Firewall,
 internal DNS views, and zone transfers with peers, TSIG keys, and ACLs.
